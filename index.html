@@ -245,6 +245,15 @@
   #goalForm { margin-bottom: 20px; }
   .goal span.words { font-family: var(--hand); font-size: 1.45rem; line-height: 1.25; }
   .goal .bin { align-self: flex-end; margin: 0 -8px -8px 0; flex: 0 0 36px; height: 36px; }
+
+  .goal input[type=checkbox] { flex: 0 0 11px; width: 11px; height: 11px; padding: 0; }
+
+  /* Confirmation box in the site's colours and fonts */
+  #confirm { margin: auto; background: var(--card); font-family: var(--sans); text-align: center; }
+  #confirm h2 { font-family: var(--serif); }
+  .choices button { font-weight: 500; }
+  .choices #keep { background: var(--bg); color: var(--ink); }
+  .choices #doDelete { background: var(--green); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -290,7 +299,7 @@
             <button class="link" type="button" id="removePhoto" hidden>Remove photo</button>
           </div>
         </div>
-        <button class="primary" id="save" type="submit">Submit <i class="fa-solid fa-arrow-right"></i></button>
+        <button class="primary" id="save" type="submit">Submit</button>
         <p id="entryMsg" class="msg" role="status"></p>
       </form>
     </section>
@@ -325,8 +334,8 @@
     <section data-page="goals" hidden>
       <h1>Your Goals for 2027</h1>
       <form id="goalForm">
-        <div class="card notebook"><textarea id="goalText" maxlength="200" required aria-label="New goal" placeholder="What would you like to accomplish in 2027…"></textarea></div>
-        <button class="primary" id="addGoal" type="submit">Add goal <i class="fa-solid fa-arrow-right"></i></button>
+        <div class="card notebook"><textarea id="goalText" maxlength="200" required aria-label="New goal" placeholder="What would you like to accomplish?"></textarea></div>
+        <button class="primary" id="addGoal" type="submit">Add goal</button>
         <p id="goalMsg" class="msg" role="status"></p>
       </form>
       <div id="goalList"></div>
@@ -747,7 +756,7 @@
     const tick = el("input"), remove = el("button");
     tick.type = "checkbox"; tick.checked = goal.done; tick.setAttribute("aria-label", "Done: " + goal.title);
     remove.type = "button"; remove.className = "bin"; remove.setAttribute("aria-label", "Delete goal: " + goal.title);
-    remove.append(el("i", "fa-regular fa-trash-can"));
+    remove.append(el("i", "fa-solid fa-xmark"));
     tick.addEventListener("change", async () => {
       tick.disabled = true;
       try {
