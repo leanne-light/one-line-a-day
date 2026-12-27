@@ -78,21 +78,31 @@
   .month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .month button { width: 44px; height: 44px; background: none; }
   .month h1 { margin: 0; font-size: 1.3rem; text-align: center; }
-  .day { display: flex; align-items: stretch; min-height: 160px; background: var(--card); border-radius: 6px; overflow: hidden;
-         margin-bottom: 16px; box-shadow: 0 8px 22px rgba(75,65,40,.11); }
-  .day .tab { flex: 0 0 30%; display: flex; flex-direction: column; justify-content: center; align-items: center;
-              font-family: var(--sans); border-right: 1px solid var(--line); }
-  .day .tab b { font-family: var(--serif); font-size: 2.6rem; line-height: 1.1; font-weight: 600; }
-  .day .tab span { font-size: .85rem; }
-  .day .tab i { margin-top: 14px; font-size: 1.25rem; color: var(--muted); }
-  .day.sunday .tab b, .day.sunday .tab span { color: var(--clay); }
-  .day .content { flex: 1; position: relative; display: flex; align-items: center; padding: 34px 18px; font-family: var(--serif); }
-  .day .content::before, .day .content::after { position: absolute; font-size: 2rem; color: #c9c3b4; }
-  .day .content::before { content: "\201C"; top: 8px; left: 12px; }
-  .day .content::after { content: "\201D"; bottom: -4px; right: 14px; }
-  .day .content.photo { padding: 0; }
-  .day .content.photo::before, .day .content.photo::after { content: none; }
-  .day .content img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+  .titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .titlebar h1 { margin: 0; }
+  #filterBtn { background: var(--sage); color: var(--green); padding: 10px 14px; font-weight: 500; }
+  #filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  select { font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; width: 100%; }
+  .foot { display: flex; align-items: flex-end; gap: 10px; margin-top: 10px; }
+  .foot p { flex: 1; margin: 0; }
+  .bin { margin: 0 -8px -8px auto; width: 36px; height: 36px; background: none; color: var(--muted); opacity: .5; }
+  .bin:hover, .bin:focus-visible { opacity: 1; }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 640px; }
+  .cal span { text-align: center; color: var(--muted); font-size: .75rem; padding-bottom: 8px; }
+  .cal button { aspect-ratio: 1; padding: 0; background: none; font-family: var(--serif); position: relative; border-radius: 12px; }
+  .cal button:disabled { opacity: 1; cursor: default; }
+  .cal button.has { background: var(--sage); }
+  .cal button.has::after { content: ""; position: absolute; bottom: 6px; left: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .cal button.today { box-shadow: inset 0 0 0 2px var(--green); }
+  #dayView { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); }
+  #dayView .wrap { max-width: 640px; }
+  #dayView h1 { margin: 0; font-size: 1.15rem; text-align: center; flex: 1; }
+  .back { width: auto; padding-left: 0; }
+  #confirm { border: 0; width: min(340px, calc(100% - 40px)); color: var(--ink); }
+  #confirm::backdrop { background: rgba(39,51,42,.45); }
+  .choices { display: flex; gap: 10px; margin-top: 16px; }
+  .choices button { flex: 1; padding: 13px; background: var(--sage); color: var(--green); }
+  .choices #doDelete { background: #a93a22; color: #fff; }
 
   .avatar { width: 110px; height: 110px; margin: 0 auto 14px; border-radius: 50%; overflow: hidden; background: var(--sage);
             display: grid; place-items: center; color: var(--green); font-size: 2.6rem; }
@@ -159,9 +169,7 @@
 
     #entryList { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; align-items: start; }
     #entryList .card { margin: 0; }
-    #dayList { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
-    #dayList .day { margin: 0; min-height: 210px; }
-    #entryList > p, #dayList > p { grid-column: 1 / -1; }
+    #entryList > p { grid-column: 1 / -1; }
     .month { justify-content: flex-start; gap: 16px; }
     .month h1 { font-size: 1.6rem; min-width: 310px; }
 
@@ -259,7 +267,11 @@
     </section>
 
     <section data-page="entries" hidden>
-      <h1>Entries</h1>
+      <div class="titlebar"><h1>Entries</h1>
+        <button type="button" id="filterBtn" aria-expanded="false" aria-controls="filters"><i class="fa-solid fa-sliders"></i> Filter</button></div>
+      <div id="filters" class="card" hidden>
+        <select id="fYear" aria-label="Year"></select><select id="fMonth" aria-label="Month"></select><select id="fMood" aria-label="Mood"></select>
+      </div>
       <div id="entryList"></div>
     </section>
 
@@ -269,7 +281,8 @@
         <h1 id="monthName"></h1>
         <button type="button" id="next" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
       </div>
-      <div id="dayList"></div>
+      <div id="grid" class="card cal"></div>
+      <p id="calMsg" class="msg" role="status"></p>
     </section>
 
     <section data-page="goals" hidden>
@@ -298,6 +311,25 @@
       <button class="link" type="button" id="signout">Sign out</button>
     </section>
   </div>
+
+  <dialog id="dayView" aria-labelledby="dayTitle">
+    <div class="wrap">
+      <button type="button" class="link back" id="dayBack"><i class="fa-solid fa-chevron-left"></i> Calendar</button>
+      <div class="month">
+        <button type="button" id="dayPrev" aria-label="Previous day"><i class="fa-solid fa-chevron-left"></i></button>
+        <h1 id="dayTitle"></h1>
+        <button type="button" id="dayNext" aria-label="Next day"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <div id="dayEntries"></div>
+    </div>
+  </dialog>
+
+  <dialog id="confirm" class="card" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Delete this entry?</h2>
+    <p class="muted">This can’t be undone.</p>
+    <p id="confirmMsg" class="msg error" role="alert"></p>
+    <div class="choices"><button type="button" id="keep" autofocus>Keep it</button><button type="button" id="doDelete">Delete</button></div>
+  </dialog>
 
   <nav><div>
     <button type="button" data-go="home" aria-label="Home" title="Home"><i class="fa-solid fa-house"></i>Home</button>
@@ -455,7 +487,7 @@
   }
 
   function showDate() {
-    $("today").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    $("today").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   }
   function clearPhoto() {
     photoFile = null;
@@ -465,17 +497,32 @@
   // Ready for the next post
   function clearPost() {
     $("line").value = "";
-    $("book").value = "";
     setMood(null);
     clearPhoto();
   }
 
-  function loadToday() {
+  async function loadToday() {
     greet();
     showDate();
     clearPost();
+    $("book").value = "";
     say("entryMsg", "");
+    try {
+      const fresh = check(await db.auth.getUser()).user;
+      let book = fresh.user_metadata.book;
+      if (book === undefined) {
+        const last = check(await db.from("entries").select("book").not("book", "is", null).order("created_at", { ascending: false }).limit(1));
+        book = last.length ? last[0].book : "";
+      }
+      if (!$("book").value) $("book").value = book;
+    } catch (err) {
+      say("entryMsg", "Couldn't load your book: " + err.message, true);
+    }
   }
+  $("book").addEventListener("change", async () => {
+    const { error } = await db.auth.updateUser({ data: { book: $("book").value.trim() } });
+    if (error) say("entryMsg", "Couldn't save your book: " + error.message, true);
+  });
 
   $("book").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
   $("entryForm").addEventListener("input", () => say("entryMsg", ""));
@@ -519,75 +566,139 @@
       if (page.length < 500) return all;
     }
   }
+  let entries = [], photoUrls = {}, doomed = null;
+  const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString("en-GB", { month: "long" }));
+  function fill(id, all, options) {
+    const old = $(id).value;
+    $(id).replaceChildren(new Option(all, ""), ...options.map(([value, label]) => new Option(label, value)));
+    $(id).value = options.some(([value]) => value === old) ? old : "";
+  }
+  fill("fMonth", "Any month", MONTHS.map((name, i) => [String(i + 1).padStart(2, "0"), name]));
+  fill("fMood", "Any mood", MOODS.map((m) => [m[0], m[1]]));
+
+  function entryCard(entry, urls, canDelete) {
+    const card = el("article", "card entry"), head = el("header"), foot = el("div", "foot");
+    const found = MOODS.find((m) => m[0] === entry.mood);
+    head.append(el("span", "", asDate(entry.entry_date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })));
+    if (found) {
+      const icon = el("i", `fa-regular ${found[2]} m-${found[0]}`);
+      icon.title = found[1];
+      head.append(icon);
+    }
+    card.append(head, el("p", "words", entry.line));
+    if (urls[entry.image_path]) {
+      const img = el("img");
+      img.src = urls[entry.image_path]; img.alt = "Photo"; img.loading = "lazy";
+      card.append(img);
+    }
+    if (entry.book) {
+      const p = el("p", "muted");
+      p.append(el("i", "fa-solid fa-book"), " " + entry.book);
+      foot.append(p);
+    }
+    if (canDelete) {
+      const bin = el("button", "bin");
+      bin.type = "button"; bin.setAttribute("aria-label", "Delete entry");
+      bin.append(el("i", "fa-regular fa-trash-can"));
+      bin.addEventListener("click", () => { doomed = entry; say("confirmMsg", ""); $("confirm").showModal(); });
+      foot.append(bin);
+    }
+    card.append(foot);
+    return card;
+  }
+  function showEntries() {
+    const y = $("fYear").value, m = $("fMonth").value, md = $("fMood").value;
+    const shown = entries.filter((e) => (!y || e.entry_date.slice(0, 4) === y) && (!m || e.entry_date.slice(5, 7) === m) && (!md || e.mood === md));
+    $("entryList").replaceChildren(...shown.map((e) => entryCard(e, photoUrls, true)));
+    if (!shown.length) $("entryList").append(el("p", "muted", entries.length ? "No entries match these filters." : "No entries yet."));
+  }
   async function loadEntries() {
     const box = $("entryList");
     box.replaceChildren(el("p", "muted", "Loading…"));
     try {
-      const all = await allEntries();
-      const urls = await signed(all.map((e) => e.image_path));
-      box.replaceChildren(...all.map((entry) => {
-        const card = el("article", "card entry"), head = el("header");
-        const found = MOODS.find((m) => m[0] === entry.mood);
-        head.append(el("span", "", asDate(entry.entry_date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })));
-        if (found) {
-          const icon = el("i", `fa-regular ${found[2]} m-${found[0]}`);
-          icon.title = found[1];
-          head.append(icon);
-        }
-        card.append(head, el("p", "words", entry.line));
-        if (urls[entry.image_path]) {
-          const img = el("img");
-          img.src = urls[entry.image_path]; img.alt = "Photo"; img.loading = "lazy";
-          card.append(img);
-        }
-        if (entry.book) {
-          const p = el("p", "muted");
-          p.append(el("i", "fa-solid fa-book"), " " + entry.book);
-          card.append(p);
-        }
-        return card;
-      }));
-      if (!all.length) box.append(el("p", "muted", "No entries yet."));
+      entries = await allEntries();
+      photoUrls = await signed(entries.map((e) => e.image_path));
+      fill("fYear", "Any year", [...new Set(entries.map((e) => e.entry_date.slice(0, 4)))].map((y) => [y, y]));
+      showEntries();
     } catch (err) {
       box.replaceChildren(el("p", "msg error", "Couldn't load entries: " + err.message));
     }
   }
+  $("filters").addEventListener("change", showEntries);
+  $("filterBtn").addEventListener("click", () => {
+    $("filters").hidden = !$("filters").hidden;
+    $("filterBtn").setAttribute("aria-expanded", !$("filters").hidden);
+  });
+  $("keep").addEventListener("click", () => $("confirm").close());
+  $("doDelete").addEventListener("click", async () => {
+    const entry = doomed;
+    $("doDelete").disabled = true;
+    try {
+      const gone = check(await db.from("entries").delete().eq("id", entry.id).select());
+      if (!gone.length) throw new Error("the database didn’t allow it");
+      if (entry.image_path) await db.storage.from("photos").remove([entry.image_path]);
+      entries = entries.filter((e) => e !== entry);
+      showEntries();
+      $("confirm").close();
+    } catch (err) {
+      say("confirmMsg", "Not deleted: " + err.message, true);
+    }
+    $("doDelete").disabled = false;
+  });
 
   /* ---------- Calendar ---------- */
   let month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-  let calendarRequest = 0;
+  let calendarRequest = 0, dayRequest = 0, day = null;
 
   async function loadCalendar() {
-    const box = $("dayList"), request = ++calendarRequest;
-    $("monthName").textContent = month.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-    box.replaceChildren(el("p", "muted", "Loading…"));
+    const request = ++calendarRequest, first = month;
+    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+    $("monthName").textContent = first.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+    const draw = (has) => {
+      const cells = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => el("span", "", d));
+      for (let i = 0; i < (first.getDay() + 6) % 7; i++) cells.push(el("div"));
+      for (let n = 1; n <= last.getDate(); n++) {
+        const date = new Date(first.getFullYear(), first.getMonth(), n, 12), key = iso(date);
+        const b = el("button", (has.has(key) ? "has" : "") + (key === iso(new Date()) ? " today" : ""), String(n));
+        b.type = "button";
+        b.disabled = !has.has(key);
+        b.setAttribute("aria-label", n + " " + MONTHS[first.getMonth()] + (has.has(key) ? ", has an entry" : ""));
+        b.addEventListener("click", () => { $("dayView").showModal(); showDay(date); });
+        cells.push(b);
+      }
+      $("grid").replaceChildren(...cells);
+    };
+    draw(new Set());
+    say("calMsg", "");
     try {
-      const end = new Date(month.getFullYear(), month.getMonth() + 1, 0);
-      const rows = check(await db.from("entries").select("entry_date,line,mood,image_path")
-        .gte("entry_date", iso(month)).lte("entry_date", iso(end)).order("entry_date", { ascending: false }).order("created_at", { ascending: false }));
-      const urls = await signed(rows.map((r) => r.image_path));
-      if (request !== calendarRequest) return; // a newer month was tapped
-      box.replaceChildren(...rows.map((row) => {
-        const date = asDate(row.entry_date);
-        const item = el("article", "day"), content = el("div", "content"), tab = el("div", "tab");
-        if (urls[row.image_path]) {
-          const img = el("img");
-          img.src = urls[row.image_path]; img.alt = row.line; img.loading = "lazy";
-          content.classList.add("photo");
-          content.append(img);
-        } else content.textContent = row.line;
-        tab.append(el("b", "", String(date.getDate())), el("span", "", date.toLocaleDateString("en-GB", { weekday: "short" })));
-        const found = MOODS.find((m) => m[0] === row.mood);
-        if (found) { const icon = el("i", "fa-regular " + found[2]); icon.title = found[1]; tab.append(icon); }
-        if (date.getDay() === 0) item.classList.add("sunday");
-        item.append(tab, content);
-        return item;
-      }));
-      if (!rows.length) box.append(el("p", "muted", "No entries this month."));
+      const rows = check(await db.from("entries").select("entry_date").gte("entry_date", iso(first)).lte("entry_date", iso(last)));
+      if (request === calendarRequest) draw(new Set(rows.map((r) => r.entry_date)));
     } catch (err) {
-      box.replaceChildren(el("p", "msg error", "Couldn't load the calendar: " + err.message));
+      say("calMsg", "Couldn't load the calendar: " + err.message, true);
     }
   }
+  async function showDay(date) {
+    const request = ++dayRequest, box = $("dayEntries");
+    day = date;
+    $("dayTitle").textContent = date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    $("dayNext").disabled = iso(date) >= iso(new Date());
+    box.replaceChildren(el("p", "muted", "Loading…"));
+    try {
+      const rows = check(await db.from("entries").select("*").eq("entry_date", iso(date)).order("created_at"));
+      const urls = await signed(rows.map((r) => r.image_path));
+      if (request !== dayRequest) return;
+      box.replaceChildren(...rows.map((r) => entryCard(r, urls, false)));
+      if (!rows.length) box.append(el("p", "muted", "No entry for this day."));
+    } catch (err) {
+      box.replaceChildren(el("p", "msg error", "Couldn't load this day: " + err.message));
+    }
+  }
+  const step = (n) => showDay(new Date(day.getFullYear(), day.getMonth(), day.getDate() + n, 12));
+  $("dayPrev").addEventListener("click", () => step(-1));
+  $("dayNext").addEventListener("click", () => step(1));
+  $("dayBack").addEventListener("click", () => $("dayView").close());
+  // Return to the month of the day last viewed
+  $("dayView").addEventListener("close", () => { month = new Date(day.getFullYear(), day.getMonth(), 1); loadCalendar(); });
   $("prev").addEventListener("click", () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); loadCalendar(); });
   $("next").addEventListener("click", () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); loadCalendar(); });
 
