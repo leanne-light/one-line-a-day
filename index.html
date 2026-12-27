@@ -288,6 +288,9 @@
   @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
   @media (prefers-reduced-motion: reduce) { #thanks, #thanks * { animation: none !important; } }
+
+  /* Drawn outside the card, so nothing moves */
+  #entryForm .card.missing { outline: 2px solid var(--green); outline-offset: 0; }
 </style>
 </head>
 <body>
@@ -321,7 +324,7 @@
       <form id="entryForm">
         <h2 class="prompt">What are your thoughts for today?</h2>
         <div class="card notebook">
-          <textarea id="line" maxlength="200" required aria-label="Your line for today" placeholder="Today went a little like this…"></textarea>
+          <textarea id="line" maxlength="200" aria-label="Your line for today" placeholder="Today went a little like this…"></textarea>
         </div>
         <div class="blocks">
           <div class="card"><h2>Today’s mood</h2><div class="moods" id="moods"></div></div>
@@ -550,8 +553,13 @@
     b.addEventListener("click", () => setMood(value));
     $("moods").append(b);
   });
+  function mark(field, missing) {
+    field.closest(".card").classList.toggle("missing", missing);
+    field.setAttribute("aria-invalid", missing);
+  }
   function setMood(value) {
     mood = value;
+    mark($("moods"), false);
     document.querySelectorAll("[data-mood]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mood === value));
   }
   function setPreview(src) {
@@ -570,6 +578,7 @@
   // Ready for the next post
   function clearPost() {
     $("line").value = "";
+    mark($("line"), false);
     setMood(null);
     clearPhoto();
   }
@@ -605,6 +614,7 @@
 
   $("book").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
   $("entryForm").addEventListener("input", () => say("entryMsg", ""));
+  $("line").addEventListener("input", () => mark($("line"), false));
   $("photo").addEventListener("change", () => {
     const file = $("photo").files[0];
     if (!file) return;
@@ -616,10 +626,15 @@
   $("entryForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const line = $("line").value.trim();
-    if (!line) return say("entryMsg", "Write your line first.", true);
-    if (!mood) return say("entryMsg", "Pick a mood first.", true);
+    // A yellow outline shows what's still missing
+    mark($("line"), !line);
+    mark($("moods"), !mood);
+    if (!line || !mood) {
+      $("entryForm").querySelector(".missing").scrollIntoView({ block: "nearest" });
+      return;
+    }
     $("save").disabled = true;
-    say("entryMsg", "Saving…");
+    say("entryMsg", "");
     let path = null;
     try {
       const date = iso(new Date());
