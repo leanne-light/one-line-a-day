@@ -254,6 +254,8 @@
   .choices button { font-weight: 500; }
   .choices #keep { background: var(--bg); color: var(--ink); }
   .choices #doDelete { background: var(--green); color: var(--ink); }
+
+  .confetti { position: fixed; top: -20px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 20; }
 </style>
 </head>
 <body>
@@ -751,6 +753,23 @@
   $("next").addEventListener("click", () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); loadCalendar(); });
 
   /* ---------- Goals ---------- */
+  // A short shower of confetti in the site's colours
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colours = ["#efd17d", "#b0704f", "#e3eadb", "#fbe6cc", "#f6dcd8", "#dbe8f3"];
+    for (let i = 0; i < 120; i++) {
+      const bit = el("span", "confetti");
+      bit.setAttribute("aria-hidden", "true");
+      bit.style.left = Math.random() * 100 + "vw";
+      bit.style.background = colours[i % colours.length];
+      document.body.append(bit);
+      bit.animate(
+        [{ transform: "translate(0, 0) rotate(0deg)" },
+         { transform: `translate(${Math.random() * 160 - 80}px, 110vh) rotate(${Math.random() * 900 - 450}deg)` }],
+        { duration: 1800 + Math.random() * 1400, delay: Math.random() * 500, easing: "cubic-bezier(.3,.4,.6,1)", fill: "both" }
+      ).onfinish = () => bit.remove();
+    }
+  }
   function goalRow(goal) {
     const row = el("div", "card goal" + (goal.done ? " done" : ""));
     const tick = el("input"), remove = el("button");
@@ -762,6 +781,7 @@
       try {
         check(await db.from("goals").update({ done: tick.checked }).eq("id", goal.id));
         row.classList.toggle("done", tick.checked);
+        if (tick.checked) confetti();
         say("goalMsg", "");
       } catch (err) {
         tick.checked = !tick.checked;
