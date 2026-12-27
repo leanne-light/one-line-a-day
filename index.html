@@ -124,11 +124,81 @@
   .month { margin-bottom: 22px; }
   .day { margin-bottom: 20px; }
   #profileForm .upload { margin-bottom: 24px; }
+
+  /* Dashboard tiles and desktop layout */
+  #dash, .brand, .auth-art { display: none; }
+  @media (min-width: 900px) {
+    .wrap, #app .wrap { max-width: 1320px; padding: 40px; }
+    #app { padding-left: 232px; }
+    nav { top: 0; right: auto; width: 232px; border-top: 0; border-right: 1px solid var(--line); padding: 32px 16px; overflow-y: auto; }
+    nav div { display: flex; flex-direction: column; gap: 6px; }
+    nav button { display: flex; align-items: center; gap: 14px; padding: 14px 16px; font-size: .95rem; border-radius: 14px; text-align: left; }
+    nav button:hover { background: var(--bg); }
+    nav button[aria-current=page] { background: var(--sage); }
+    nav i.fa-solid, nav i.fa-regular { width: 24px; margin: 0; text-align: center; }
+    .brand { display: block; margin: 0 0 32px; padding: 0 16px; font-family: var(--serif); font-style: italic; font-size: 1.6rem; color: var(--green); }
+    h1 { font-size: 2.2rem; }
+    .hello h1 { font-size: 2rem; }
+
+    #dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; grid-auto-flow: dense; align-content: start; margin-top: 24px; }
+    #dash .card { margin: 0; }
+    .wide { grid-column: 1 / -1; }
+    .streak { background: #b0704f; color: #fff; }
+    .streak b { display: block; font-family: var(--date); font-size: 4rem; line-height: 1; }
+    .dots { display: flex; gap: 7px; margin-top: 16px; }
+    .dots span { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.3); }
+    .dots span.on { background: #fff; }
+    .booktile { background: var(--green); color: #fff; }
+    .booktile p { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.35rem; }
+    .booktile i { font-size: 1.5rem; margin-bottom: 14px; }
+    .memory { background: var(--sage); }
+    .quote { margin: 0 0 8px; font-family: var(--hand); font-size: 1.7rem; line-height: 1.25; }
+    .mini { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: .8rem; }
+    .mini span { padding: 6px 0; border-radius: 8px; }
+    .mini .on { background: var(--sage); color: var(--green); font-weight: 700; }
+    .mini .now { box-shadow: inset 0 0 0 2px var(--clay); }
+    .mini .head { color: var(--muted); }
+    .bar { display: grid; grid-template-columns: 48px minmax(0, 1fr) 24px; align-items: center; gap: 10px; margin-top: 10px; font-size: .8rem; }
+    .bar div { height: 10px; border-radius: 9px; background: var(--bg); overflow: hidden; }
+    .bar div span { display: block; height: 100%; }
+    .photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+    .photos img:first-child { grid-column: span 2; grid-row: span 2; height: 100%; }
+    .recent { display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .recent b { flex: 0 0 52px; font-family: var(--date); text-transform: uppercase; color: var(--green); }
+    .recent span { flex: 1; }
+
+    #entryList { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; align-items: start; }
+    #entryList .card { margin: 0; }
+    #dayList { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+    #dayList .day { margin: 0; min-height: 210px; }
+    #entryList > p, #dayList > p { grid-column: 1 / -1; }
+    .month { justify-content: flex-start; gap: 16px; }
+    .month h1 { font-size: 1.6rem; min-width: 310px; }
+
+    #profileForm { display: grid; grid-template-columns: 280px minmax(0, 1fr); column-gap: 40px; max-width: 860px; padding: 36px; }
+    #profileForm > * { grid-column: 2; }
+    #profileForm .avatar { grid-column: 1; grid-row: 1 / span 2; width: 220px; height: 220px; justify-self: center; }
+    #profileForm > .upload { grid-column: 1; grid-row: 3; align-self: start; }
+
+    #signout { width: auto; padding-left: 0; }
+    #auth { max-width: none; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-content: stretch; padding: 0; }
+    #auth > .card { width: calc(100% - 64px); max-width: 420px; place-self: center; }
+    .auth-art { display: flex; flex-direction: column; justify-content: center; padding: 8%; background: var(--sage); }
+    .auth-art h2 { margin: 0 0 16px; font-style: italic; font-size: 3.6rem; color: var(--green); }
+    .auth-art p { margin: 0; font-family: var(--hand); font-size: 2rem; }
+  }
+  @media (min-width: 1200px) {
+    [data-page=home]:not([hidden]) { display: grid; grid-template-columns: 400px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+    .hello { grid-column: 1 / -1; }
+    #dash { margin-top: 0; }
+  }
 </style>
 </head>
 <body>
 
 <main id="auth" class="wrap">
+  <div class="auth-art"><h2>One Line a Day</h2><p>A small moment, every day.</p></div>
   <div class="card">
     <h1 id="title">Sign in</h1>
     <form id="form">
@@ -168,6 +238,7 @@
         <button class="primary" id="save" type="submit">Submit <i class="fa-solid fa-arrow-right"></i></button>
         <p id="entryMsg" class="msg" role="status"></p>
       </form>
+      <div id="dash"></div>
     </section>
 
     <section data-page="entries" hidden>
@@ -201,7 +272,7 @@
     </section>
   </div>
 
-  <nav><div>
+  <nav><p class="brand">One Line a Day</p><div>
     <button type="button" data-go="home"><i class="fa-solid fa-house"></i>Home</button>
     <button type="button" data-go="entries"><i class="fa-solid fa-book-open"></i>Entries</button>
     <button type="button" data-go="calendar"><i class="fa-regular fa-calendar-days"></i>Calendar</button>
@@ -412,6 +483,7 @@
       if (old && old.image_path && old.image_path !== photoPath) await db.storage.from("photos").remove([old.image_path]);
       dirty = false;
       say("entryMsg", "Saved. You can edit it until midnight.");
+      loadDash();
     } catch (err) {
       say("entryMsg", "Not saved: " + err.message, true);
     } finally {
@@ -419,17 +491,117 @@
     }
   });
 
+  /* ---------- Desktop dashboard ---------- */
+  const desktop = window.matchMedia("(min-width: 900px)");
+  let dashRequest = 0;
+
+  async function loadDash() {
+    if (!user || !desktop.matches) return;
+    const box = $("dash"), request = ++dashRequest;
+    try {
+      const all = await allEntries();
+      const today = new Date(), todayIso = iso(today);
+      const byDate = new Map(all.map((e) => [e.entry_date, e]));
+      const photos = all.filter((e) => e.image_path).slice(0, 5);
+      const urls = await signed(photos.map((e) => e.image_path));
+      if (request !== dashRequest) return;
+
+      const tile = (className, title) => {
+        const t = el("section", "card " + className);
+        if (title) t.append(el("h2", "", title));
+        return t;
+      };
+      const daysAgo = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return iso(d); };
+      const short = (s, options) => asDate(s).toLocaleDateString("en-GB", options);
+
+      // Streak: still alive if today isn't written yet
+      let streak = 0;
+      for (let n = byDate.has(todayIso) ? 0 : 1; byDate.has(daysAgo(n)); n++) streak++;
+      const streakTile = tile("streak", "Streak"), dots = el("div", "dots");
+      for (let n = 6; n >= 0; n--) dots.append(el("span", byDate.has(daysAgo(n)) ? "on" : ""));
+      streakTile.append(el("b", "", String(streak)), el("span", "", streak === 1 ? "day in a row" : "days in a row"), dots);
+
+      const bookTile = tile("booktile"), latestBook = all.find((e) => e.book);
+      bookTile.append(el("i", "fa-solid fa-book-open"), el("h2", "", "Currently reading"), el("p", "", latestBook ? latestBook.book : "Nothing yet"));
+
+      // Memory: same date in an earlier year, otherwise the oldest entry over a week old
+      const past = all.find((e) => e.entry_date < todayIso && e.entry_date.slice(5) === todayIso.slice(5))
+        || [...all].reverse().find((e) => e.entry_date <= daysAgo(7));
+      const memory = tile("memory wide", "A memory");
+      if (past) memory.append(el("p", "quote", past.line), el("span", "muted", short(past.entry_date, { day: "numeric", month: "long", year: "numeric" })));
+      else memory.append(el("p", "quote", "Your memories will appear here."));
+
+      const cal = tile("", today.toLocaleDateString("en-GB", { month: "long" })), grid = el("div", "mini");
+      ["M", "T", "W", "T", "F", "S", "S"].forEach((d) => grid.append(el("span", "head", d)));
+      const first = new Date(today.getFullYear(), today.getMonth(), 1);
+      for (let i = 0; i < (first.getDay() + 6) % 7; i++) grid.append(el("span"));
+      const length = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+      for (let d = 1; d <= length; d++) {
+        const key = iso(new Date(today.getFullYear(), today.getMonth(), d));
+        grid.append(el("span", (byDate.has(key) ? "on" : "") + (key === todayIso ? " now" : ""), String(d)));
+      }
+      cal.append(grid);
+
+      const moodTile = tile("", "Moods this month");
+      const monthly = all.filter((e) => e.entry_date.startsWith(todayIso.slice(0, 7)));
+      MOODS.forEach(([value, label]) => {
+        const count = monthly.filter((e) => e.mood === value).length;
+        const row = el("div", "bar"), track = el("div"), fill = el("span", "m-" + value);
+        fill.style.width = (monthly.length ? count / monthly.length * 100 : 0) + "%";
+        fill.style.backgroundColor = "currentColor";
+        track.append(fill);
+        row.append(el("span", "", label), track, el("span", "", String(count)));
+        moodTile.append(row);
+      });
+
+      const tiles = [streakTile, bookTile, memory, cal, moodTile];
+
+      if (photos.length) {
+        const gallery = tile("wide", "Recent photos"), wall = el("div", "photos");
+        photos.forEach((e) => {
+          const img = el("img");
+          img.src = urls[e.image_path] || ""; img.alt = e.line; img.title = e.line;
+          wall.append(img);
+        });
+        gallery.append(wall);
+        tiles.push(gallery);
+      }
+
+      const recent = tile("wide", "Previous entries");
+      const previous = all.filter((e) => e.entry_date !== todayIso).slice(0, 5);
+      previous.forEach((e) => {
+        const row = el("div", "recent");
+        row.append(el("b", "", short(e.entry_date, { day: "numeric", month: "short" })), el("span", "", e.line));
+        recent.append(row);
+      });
+      if (!previous.length) recent.append(el("p", "muted", "Nothing yet."));
+      const more = el("button", "link", `See all entries (${all.length})`);
+      more.type = "button";
+      more.addEventListener("click", () => go("entries"));
+      recent.append(more);
+      tiles.push(recent);
+
+      box.replaceChildren(...tiles);
+    } catch (err) {
+      box.replaceChildren(el("p", "msg error wide", "Couldn't load your dashboard: " + err.message));
+    }
+  }
+  desktop.addEventListener("change", loadDash);
+
   /* ---------- Entries ---------- */
+  async function allEntries() {
+    const all = [];
+    for (let from = 0; ; from += 500) {
+      const page = check(await db.from("entries").select("*").order("entry_date", { ascending: false }).range(from, from + 499));
+      all.push(...page);
+      if (page.length < 500) return all;
+    }
+  }
   async function loadEntries() {
     const box = $("entryList");
     box.replaceChildren(el("p", "muted", "Loading…"));
     try {
-      const all = [];
-      for (let from = 0; ; from += 500) {
-        const page = check(await db.from("entries").select("*").order("entry_date", { ascending: false }).range(from, from + 499));
-        all.push(...page);
-        if (page.length < 500) break;
-      }
+      const all = await allEntries();
       const urls = await signed(all.map((e) => e.image_path));
       box.replaceChildren(...all.map((entry) => {
         const card = el("article", "card entry"), head = el("header");
@@ -568,7 +740,7 @@
       if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
     window.scrollTo(0, 0);
-    if (name === "home") greet();
+    if (name === "home") { greet(); loadDash(); }
     if (name === "entries") loadEntries();
     if (name === "calendar") loadCalendar();
     if (name === "home" && formDate && formDate !== iso(new Date()) && !dirty) loadToday();
