@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3ea">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:wght@400;500;700&family=Lora:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Lora:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://use.typekit.net/gzf1ydl.css">
 <title>One Line a Day</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
@@ -13,7 +14,7 @@
 <style>
   :root { --bg:#f7f3ea; --card:#fffdf8; --ink:#27332a; --muted:#77796f; --green:#efd17d; --sage:#e3eadb;
           --clay:#b0704f; --line:#e6e0d2; --serif:"Lora",Georgia,serif; --sans:"DM Sans",system-ui,sans-serif;
-          --hand:"Caveat",cursive; }
+          --hand:"sacramento-pro-slim",cursive; }
   *, *::before, *::after { box-sizing: border-box; min-width: 0; }
   html, body { margin: 0; width: 100%; max-width: 100%; overflow-x: hidden; }
   body { font-family: var(--sans); background: var(--bg); color: var(--ink); overflow-wrap: anywhere; }
@@ -256,6 +257,13 @@
   .choices #doDelete { background: var(--green); color: var(--ink); }
 
   .confetti { position: fixed; top: -20px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 20; }
+
+  /* Script font: all lower case, a little larger because the letters are small */
+  .notebook textarea, .notebook textarea::placeholder, .entry p.words, .goal span.words, .auth-art p {
+    text-transform: lowercase; font-weight: 300; }
+  .notebook textarea { font-size: 1.9rem; }
+  .entry p.words, .goal span.words { font-size: 1.85rem; }
+  @media (min-width: 900px) { .auth-art p { font-size: 2.5rem; } }
 </style>
 </head>
 <body>
