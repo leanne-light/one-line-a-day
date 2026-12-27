@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="favicon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
-  :root { --bg:#f7f3ea; --card:#fffdf8; --ink:#27332a; --muted:#77796f; --green:#3f6b4a; --sage:#e3eadb;
+  :root { --bg:#f7f3ea; --card:#fffdf8; --ink:#27332a; --muted:#77796f; --green:#efd17d; --sage:#e3eadb;
           --clay:#b0704f; --line:#e6e0d2; --serif:"Lora",Georgia,serif; --sans:"DM Sans",system-ui,sans-serif;
           --hand:"Caveat",cursive; }
   *, *::before, *::after { box-sizing: border-box; min-width: 0; }
@@ -32,7 +32,7 @@
   textarea { resize: vertical; }
   button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 14px; }
   button:disabled { opacity: .55; }
-  .primary { width: 100%; padding: 15px; background: var(--green); color: #fff; font-weight: 500; box-shadow: 0 6px 14px rgba(63,107,74,.25); }
+  .primary { width: 100%; padding: 15px; background: var(--green); color: #fff; font-weight: 500; box-shadow: 0 6px 14px rgba(239,209,125,.4); }
   .link { display: block; width: 100%; background: none; color: var(--green); padding: 10px; }
   .msg { min-height: 1.2em; margin: 12px 0 0; font-size: .9rem; text-align: center; }
   .msg.error { color: #a93a22; }
@@ -219,6 +219,19 @@
   .notebook.book textarea { height: 36px; overflow: hidden; }
   @media (min-width: 900px) {
     .notebook.book textarea { flex: none; height: 36px; }
+  }
+
+  /* Dark text on yellow, so it stays readable */
+  .primary, .upload, #filterBtn, .hello button, .avatar, .choices button, .cal button.sel { background: var(--green); color: var(--ink); }
+  .choices #keep { background: var(--sage); }
+  .cal button.sel::after { background: var(--ink); }
+  .cal button.has { background: none; }
+  .cal button.has.sel { background: var(--green); }
+  .cal button.has::after { width: 8px; height: 8px; left: calc(50% - 4px); bottom: 3px; }
+  @media (min-width: 900px) {
+    nav button[aria-current=page] i { color: var(--ink); }
+    .auth-art { background: var(--green); }
+    .auth-art h2 { color: var(--ink); }
   }
 </style>
 </head>
