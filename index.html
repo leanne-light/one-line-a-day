@@ -267,6 +267,10 @@
 
   /* Room below the book line so letter tails aren't cut off */
   .notebook.book textarea { height: 56px; min-height: 56px; flex: none; }
+
+  /* Saved entries sit on the same ruled lines as the writing box */
+  .entry p.words { line-height: 36px; padding: 0 2px; white-space: pre-wrap;
+    background: repeating-linear-gradient(transparent 0 35px, var(--line) 35px 36px); }
 </style>
 </head>
 <body>
