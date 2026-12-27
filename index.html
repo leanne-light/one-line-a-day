@@ -3,71 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f4fb">
+<meta name="theme-color" content="#f7f3ea">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:wght@400;500;700&family=Lora:wght@500;600&family=Oswald:wght@400;600&display=swap">
 <title>One Line a Day</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
+  :root { --bg:#f7f3ea; --card:#fffdf8; --ink:#27332a; --muted:#77796f; --green:#3f6b4a; --sage:#e3eadb;
+          --clay:#b0704f; --line:#e6e0d2; --serif:"Lora",Georgia,serif; --sans:"DM Sans",system-ui,sans-serif;
+          --hand:"Caveat",cursive; --date:"Oswald","Arial Narrow",sans-serif; }
   *, *::before, *::after { box-sizing: border-box; min-width: 0; }
   html, body { margin: 0; width: 100%; max-width: 100%; overflow-x: hidden; }
-  body { font-family: system-ui, sans-serif; background: #f6f4fb; color: #211f30; overflow-wrap: anywhere; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--ink); overflow-wrap: anywhere; }
   [hidden] { display: none !important; }
   img { max-width: 100%; display: block; }
-  h1 { margin: 0 0 16px; font-size: 1.4rem; }
-  .wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 16px; }
-  #app .wrap { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 12px rgba(40,30,90,.07); }
-  label, .label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 14px; }
+  h1, h2 { font-family: var(--serif); font-weight: 600; }
+  h1 { margin: 4px 0 18px; font-size: 1.7rem; }
+  h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  .wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 18px; }
+  #app .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 18px rgba(75,65,40,.08); }
+  label, .label { display: block; font-size: .9rem; font-weight: 500; margin-bottom: 14px; }
   input, textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; font: inherit; font-size: 16px;
-                    font-weight: 400; border: 1px solid #cfccdd; border-radius: 10px; background: #fff; color: inherit; }
+                    font-weight: 400; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: inherit; }
   input[type=date] { -webkit-appearance: none; appearance: none; min-height: 48px; }
   textarea { resize: vertical; }
-  button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 14px; }
   button:disabled { opacity: .55; }
-  .primary { width: 100%; padding: 13px; background: #5b47d6; color: #fff; font-weight: 600; }
-  .link { display: block; width: 100%; background: none; color: #5b47d6; padding: 10px; }
+  .primary { width: 100%; padding: 15px; background: var(--green); color: #fff; font-weight: 500; box-shadow: 0 6px 14px rgba(63,107,74,.25); }
+  .link { display: block; width: 100%; background: none; color: var(--green); padding: 10px; }
   .msg { min-height: 1.2em; margin: 12px 0 0; font-size: .9rem; text-align: center; }
-  .msg.error { color: #b42318; }
-  .muted { color: #6b6880; font-size: .85rem; }
+  .msg.error { color: #a93a22; }
+  .muted { color: var(--muted); font-size: .85rem; }
 
   #auth { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
 
-  .moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-  .moods button { padding: 10px 0; background: #f0eef8; color: #6b6880; }
-  .moods i.fa-solid { display: block; font-size: 1.7rem; margin-bottom: 4px; }
-  .moods span { font-size: .7rem; }
-  .moods button[aria-pressed=true] { background: #5b47d6; color: #fff; }
+  .hello { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .hello button { flex: 0 0 56px; height: 56px; padding: 0; border-radius: 50%; overflow: hidden; background: var(--sage); color: var(--green); font-size: 1.4rem; }
+  .hello img { width: 100%; height: 100%; object-fit: cover; }
+  .hello div { flex: 1; }
+  .hello h1 { margin: 0; font-size: 1.3rem; }
+  .hello p { margin: 3px 0 0; color: var(--muted); font-size: .85rem; }
 
-  .upload { display: block; width: 100%; margin-top: 8px; padding: 14px; text-align: center; background: #f0eef8;
-            border: 1px dashed #8f83d9; border-radius: 10px; color: #5b47d6; cursor: pointer; }
+  .notebook textarea { border: 0; border-radius: 0; margin: 0; padding: 0 2px; resize: none; height: 144px;
+    font-family: var(--hand); font-size: 1.5rem; line-height: 36px; outline: none;
+    background: repeating-linear-gradient(transparent 0 35px, var(--line) 35px 36px) local; }
+  .notebook:focus-within { box-shadow: 0 0 0 2px var(--sage); }
+
+  .moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .moods button { padding: 0; background: none; color: var(--muted); font-size: .75rem; }
+  .moods i.fa-regular { display: grid; place-items: center; width: 48px; max-width: 100%; aspect-ratio: 1; margin: 0 auto 6px;
+    border-radius: 50%; font-size: 1.6rem; border: 2px solid transparent; }
+  .moods button[aria-pressed=true] { color: var(--ink); font-weight: 700; }
+  .moods button[aria-pressed=true] i { border-color: var(--green); box-shadow: 0 0 0 2px var(--sage); }
+  .m-great { background: #fbe6cc; color: #b56a1f; }
+  .m-good  { background: #fbefc2; color: #9a7a0c; }
+  .m-okay  { background: #e8e6e0; color: #6d6c66; }
+  .m-low   { background: #dbe8f3; color: #3f6f98; }
+  .m-rough { background: #f6dcd8; color: #a9524a; }
+
+  .upload { display: block; width: 100%; padding: 16px; text-align: center; background: var(--sage);
+            border-radius: 14px; color: var(--green); cursor: pointer; }
+  .upload i { display: block; font-size: 1.4rem; margin-bottom: 6px; }
   .file { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  #preview { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin-top: 10px; }
+  .photobox { margin-bottom: 14px; }
+  #preview { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; margin-top: 10px; }
 
-  .entry img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; margin-top: 10px; }
-  .entry header { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; }
-  .entry header i { font-size: 1.4rem; color: #5b47d6; }
-  .entry p { margin: 8px 0 0; }
+  .entry img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 12px; margin-top: 10px; }
+  .entry header { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 600; }
+  .entry header i { flex: 0 0 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 1.2rem; }
+  .entry p.words { margin: 8px 0 0; font-family: var(--hand); font-size: 1.45rem; line-height: 1.25; }
 
-  .month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .month button { width: 44px; height: 44px; background: #fff; color: #5b47d6; }
-  .month h1 { margin: 0; }
-  .day { display: flex; align-items: stretch; background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
-  .day .content { flex: 1; padding: 12px; }
+  .month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .month button { width: 44px; height: 44px; background: none; }
+  .month h1 { margin: 0; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .06em; text-align: center; }
+  .day { display: flex; align-items: stretch; min-height: 160px; background: var(--card); border-radius: 6px; overflow: hidden;
+         margin-bottom: 16px; box-shadow: 0 8px 22px rgba(75,65,40,.11); }
+  .day .tab { flex: 0 0 30%; display: flex; flex-direction: column; justify-content: center; align-items: center;
+              font-family: var(--date); text-transform: uppercase; border-right: 1px solid var(--line); }
+  .day .tab b { font-size: 2.8rem; line-height: 1.1; font-weight: 600; }
+  .day .tab span { font-size: .8rem; letter-spacing: .1em; }
+  .day .tab i { margin-top: 14px; font-size: 1.25rem; color: var(--muted); }
+  .day.sunday .tab b, .day.sunday .tab span { color: var(--clay); }
+  .day .content { flex: 1; position: relative; display: flex; align-items: center; padding: 34px 18px; font-family: var(--serif); }
+  .day .content::before, .day .content::after { position: absolute; font-size: 2rem; color: #c9c3b4; }
+  .day .content::before { content: "\201C"; top: 8px; left: 12px; }
+  .day .content::after { content: "\201D"; bottom: -4px; right: 14px; }
   .day .content.photo { padding: 0; }
-  .day .content img { width: 100%; height: 120px; object-fit: cover; }
-  .day .tab { flex: 0 0 64px; display: flex; flex-direction: column; justify-content: center; align-items: center;
-              background: #5b47d6; color: #fff; font-size: .75rem; }
-  .day .tab b { font-size: 1.5rem; }
+  .day .content.photo::before, .day .content.photo::after { content: none; }
+  .day .content img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
 
-  .avatar { width: 110px; height: 110px; margin: 0 auto 10px; border-radius: 50%; overflow: hidden; background: #e8e5f5;
-            display: grid; place-items: center; color: #8f83d9; font-size: 2.6rem; }
+  .avatar { width: 110px; height: 110px; margin: 0 auto 14px; border-radius: 50%; overflow: hidden; background: var(--sage);
+            display: grid; place-items: center; color: var(--green); font-size: 2.6rem; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-  nav { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e3e0ee;
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
         padding-bottom: env(safe-area-inset-bottom); }
   nav div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 480px; margin: 0 auto; }
-  nav button { padding: 10px 0; background: none; color: #6b6880; font-size: .75rem; border-radius: 0; }
-  nav i.fa-solid { display: block; font-size: 1.25rem; margin-bottom: 3px; }
-  nav button[aria-current=page] { color: #5b47d6; font-weight: 700; }
+  nav button { padding: 11px 0; background: none; color: var(--muted); font-size: .75rem; border-radius: 0; }
+  nav i.fa-solid, nav i.fa-regular { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+  nav button[aria-current=page] { color: var(--green); font-weight: 700; }
+
+  /* Spacing */
+  .wrap { padding: 24px 20px; }
+  .card { padding: 22px 20px; margin-bottom: 20px; }
+  label, .label { margin-bottom: 20px; }
+  input, textarea { margin-top: 8px; padding: 13px 14px; }
+  h1 { margin-bottom: 24px; }
+  h2 { margin-bottom: 16px; }
+  #auth .card { padding: 30px 24px; }
+  #form .primary { margin-top: 8px; }
+  #links { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+  #links[hidden] { display: none; }
+  #links .link { width: auto; margin: 0; padding: 6px 0; font-size: .82rem; color: var(--muted); }
+  #links [data-mode="signin"] { margin: 0 auto; }
+  .msg { margin-top: 16px; }
+  .msg:empty { min-height: 0; margin: 0; }
+  .hello { margin-bottom: 24px; }
+  .photobox { margin-bottom: 20px; }
+  .month { margin-bottom: 22px; }
+  .day { margin-bottom: 20px; }
+  #profileForm .upload { margin-bottom: 24px; }
 </style>
 </head>
 <body>
@@ -93,18 +149,23 @@
   <div class="wrap">
 
     <section data-page="home">
-      <h1 id="today"></h1>
-      <form id="entryForm" class="card">
-        <label>Your line for today<textarea id="line" rows="3" maxlength="200" required></textarea></label>
-        <div class="label">Mood<div class="moods" id="moods"></div></div>
-        <div class="label">Photo
-          <label class="upload"><i class="fa-solid fa-camera"></i> Upload an image
+      <header class="hello">
+        <button type="button" id="helloPic" aria-label="Open profile"><i class="fa-regular fa-user"></i></button>
+        <div><h1 id="greeting"></h1><p id="today"></p></div>
+      </header>
+      <form id="entryForm">
+        <div class="card notebook">
+          <textarea id="line" maxlength="200" required aria-label="Your line for today" placeholder="Today I noticed…"></textarea>
+        </div>
+        <div class="card"><h2>Today’s mood</h2><div class="moods" id="moods"></div></div>
+        <div class="photobox">
+          <label class="upload"><i class="fa-regular fa-image"></i>Photo
             <input class="file" id="photo" type="file" accept="image/*"></label>
           <img id="preview" alt="Your photo" hidden>
           <button class="link" type="button" id="removePhoto" hidden>Remove photo</button>
         </div>
-        <label>What book are you reading?<input id="book" maxlength="200"></label>
-        <button class="primary" id="save" type="submit">Submit</button>
+        <div class="card"><label style="margin:0">What book are you reading?<input id="book" maxlength="200"></label></div>
+        <button class="primary" id="save" type="submit">Submit <i class="fa-solid fa-arrow-right"></i></button>
         <p id="entryMsg" class="msg" role="status"></p>
       </form>
     </section>
@@ -129,7 +190,7 @@
         <div class="avatar" id="avatar"><i class="fa-solid fa-user"></i></div>
         <label class="upload"><i class="fa-solid fa-camera"></i> Upload profile picture
           <input class="file" id="avatarFile" type="file" accept="image/*"></label>
-        <label style="margin-top:14px">Name<input id="name" maxlength="80" autocomplete="name"></label>
+        <label>Name<input id="name" maxlength="80" autocomplete="name"></label>
         <label>Birthday<input id="birthday" type="date"></label>
         <label>About me<textarea id="about" rows="4" maxlength="500"></textarea></label>
         <button class="primary" id="saveProfile" type="submit">Save profile</button>
@@ -143,8 +204,8 @@
   <nav><div>
     <button type="button" data-go="home"><i class="fa-solid fa-house"></i>Home</button>
     <button type="button" data-go="entries"><i class="fa-solid fa-book-open"></i>Entries</button>
-    <button type="button" data-go="calendar"><i class="fa-solid fa-calendar-days"></i>Calendar</button>
-    <button type="button" data-go="profile"><i class="fa-solid fa-user"></i>Profile</button>
+    <button type="button" data-go="calendar"><i class="fa-regular fa-calendar-days"></i>Calendar</button>
+    <button type="button" data-go="profile"><i class="fa-regular fa-user"></i>Profile</button>
   </div></nav>
 </div>
 
@@ -162,8 +223,8 @@
   let user = null;
 
   const MOODS = [
-    ["great", "Great", "fa-face-laugh-beam"], ["good", "Good", "fa-face-smile"],
-    ["okay", "Okay", "fa-face-meh"], ["low", "Low", "fa-face-frown"], ["rough", "Rough", "fa-face-tired"]
+    ["great", "Calm", "fa-face-smile-beam"], ["good", "Good", "fa-face-smile"],
+    ["okay", "Okay", "fa-face-meh"], ["low", "Low", "fa-face-frown"], ["rough", "Tired", "fa-face-tired"]
   ];
 
   function say(id, text, isError = false) {
@@ -282,7 +343,7 @@
     const b = el("button");
     b.type = "button";
     b.dataset.mood = value;
-    b.append(el("i", "fa-solid " + icon), el("span", "", label));
+    b.append(el("i", `fa-regular ${icon} m-${value}`), el("span", "", label));
     b.addEventListener("click", () => { dirty = true; setMood(value); });
     $("moods").append(b);
   });
@@ -299,6 +360,7 @@
     formDate = iso(new Date());
     dirty = false;
     $("save").disabled = true; // stays off until we know what is already saved
+    greet();
     $("today").textContent = asDate(formDate).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
     $("entryForm").reset();
     setMood(null); setPreview(null); photoPath = photoFile = null;
@@ -374,11 +436,11 @@
         const found = MOODS.find((m) => m[0] === entry.mood);
         head.append(el("span", "", asDate(entry.entry_date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })));
         if (found) {
-          const icon = el("i", "fa-solid " + found[2]);
+          const icon = el("i", `fa-regular ${found[2]} m-${found[0]}`);
           icon.title = found[1];
           head.append(icon);
         }
-        card.append(head, el("p", "", entry.line));
+        card.append(head, el("p", "words", entry.line));
         if (urls[entry.image_path]) {
           const img = el("img");
           img.src = urls[entry.image_path]; img.alt = "Photo"; img.loading = "lazy";
@@ -403,11 +465,11 @@
 
   async function loadCalendar() {
     const box = $("dayList"), request = ++calendarRequest;
-    $("monthName").textContent = month.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+    $("monthName").textContent = month.toLocaleDateString("en-GB", { month: "long" }) + " / " + month.getFullYear();
     box.replaceChildren(el("p", "muted", "Loading…"));
     try {
       const end = new Date(month.getFullYear(), month.getMonth() + 1, 0);
-      const rows = check(await db.from("entries").select("entry_date,line,image_path")
+      const rows = check(await db.from("entries").select("entry_date,line,mood,image_path")
         .gte("entry_date", iso(month)).lte("entry_date", iso(end)).order("entry_date", { ascending: false }));
       const urls = await signed(rows.map((r) => r.image_path));
       if (request !== calendarRequest) return; // a newer month was tapped
@@ -420,8 +482,11 @@
           content.classList.add("photo");
           content.append(img);
         } else content.textContent = row.line;
-        tab.append(el("span", "", date.toLocaleDateString("en-GB", { weekday: "short" })), el("b", "", String(date.getDate())));
-        item.append(content, tab);
+        tab.append(el("b", "", String(date.getDate())), el("span", "", date.toLocaleDateString("en-GB", { weekday: "short" })));
+        const found = MOODS.find((m) => m[0] === row.mood);
+        if (found) { const icon = el("i", "fa-regular " + found[2]); icon.title = found[1]; tab.append(icon); }
+        if (date.getDay() === 0) item.classList.add("sunday");
+        item.append(tab, content);
         return item;
       }));
       if (!rows.length) box.append(el("p", "muted", "No entries this month."));
@@ -433,13 +498,23 @@
   $("next").addEventListener("click", () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); loadCalendar(); });
 
   /* ---------- Profile ---------- */
-  let avatarPath = null;
+  let avatarPath = null, profileName = "";
+
+  function greet() {
+    const hour = new Date().getHours();
+    const part = hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 18 ? "afternoon" : "evening";
+    $("greeting").textContent = `Good ${part}${profileName ? ", " + profileName : ""}`;
+  }
+  $("helloPic").addEventListener("click", () => go("profile"));
+  // Keep the greeting right if the app is left open
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && user) greet(); });
 
   function setAvatar(src) {
     if (!src) return;
     const img = el("img");
     img.src = src; img.alt = "Profile picture";
     $("avatar").replaceChildren(img);
+    $("helloPic").replaceChildren(img.cloneNode());
   }
   async function loadProfile() {
     $("saveProfile").disabled = true;
@@ -450,6 +525,8 @@
         $("birthday").value = p.birthday || "";
         $("about").value = p.about || "";
         avatarPath = p.avatar_path;
+        profileName = p.name || "";
+        greet();
         if (avatarPath) setAvatar((await signed([avatarPath]))[avatarPath]);
       }
       $("saveProfile").disabled = false;
@@ -472,6 +549,8 @@
         user_id: user.id, name: $("name").value.trim() || null, birthday: $("birthday").value || null,
         about: $("about").value.trim() || null, avatar_path: path }));
       avatarPath = path;
+      profileName = $("name").value.trim();
+      greet();
       $("avatarFile").value = "";
       if (old && old !== path) await db.storage.from("photos").remove([old]);
       say("profileMsg", "Profile saved.");
@@ -489,6 +568,7 @@
       if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
     window.scrollTo(0, 0);
+    if (name === "home") greet();
     if (name === "entries") loadEntries();
     if (name === "calendar") loadCalendar();
     if (name === "home" && formDate && formDate !== iso(new Date()) && !dirty) loadToday();
