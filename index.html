@@ -514,25 +514,25 @@
 
   /* ---------- Photos ---------- */
   // Shrink photos before upload to save storage and mobile data
-  async function shrink(file) {
+  async function shrink(file, longest) {
     const src = URL.createObjectURL(file);
     try {
       const img = new Image();
       img.src = src;
       await img.decode();
-      const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const scale = Math.min(1, longest / Math.max(img.naturalWidth, img.naturalHeight));
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(img.naturalWidth * scale);
       canvas.height = Math.round(img.naturalHeight * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      return await new Promise((ok, fail) => canvas.toBlob((b) => b ? ok(b) : fail(new Error("Could not read that image")), "image/jpeg", .85));
+      return await new Promise((ok, fail) => canvas.toBlob((b) => b ? ok(b) : fail(new Error("Could not read that image")), "image/jpeg", .75));
     } finally {
       URL.revokeObjectURL(src);
     }
   }
   async function upload(file, prefix) {
     const path = `${user.id}/${prefix}-${Date.now()}.jpg`;
-    check(await db.storage.from("photos").upload(path, await shrink(file), { contentType: "image/jpeg" }));
+    check(await db.storage.from("photos").upload(path, await shrink(file, prefix === "avatar" ? 500 : 1080), { contentType: "image/jpeg" }));
     return path;
   }
   async function signed(paths) {
@@ -919,7 +919,7 @@
   }
   $("avatarFile").addEventListener("change", () => {
     const file = $("avatarFile").files[0];
-    if (file) { setAvatar(URL.createObjectURL(file)); say("profileMsg", "Tap Save profile to keep this picture."); }
+    if (file) { setAvatar(URL.createObjectURL(file)); say("profileMsg", ""); }
   });
   $("profileForm").addEventListener("submit", async (e) => {
     e.preventDefault();
