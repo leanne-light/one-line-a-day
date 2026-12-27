@@ -239,6 +239,12 @@
   /* Every date sits at the same height, with room underneath for the dot */
   .cal button { padding: 0 0 10px; }
   .cal button.has::after, .cal button.sel::after { background: var(--green); bottom: calc(50% - 15px); }
+
+  #filterBtn { margin-left: auto; }
+  .notebook #goalText { flex: none; height: 144px; }
+  #goalForm { margin-bottom: 20px; }
+  .goal span.words { font-family: var(--hand); font-size: 1.45rem; line-height: 1.25; }
+  .goal .bin { align-self: flex-end; margin: 0 -8px -8px 0; flex: 0 0 36px; height: 36px; }
 </style>
 </head>
 <body>
@@ -290,7 +296,7 @@
     </section>
 
     <section data-page="entries" hidden>
-      <div class="titlebar"><h1>Entries</h1>
+      <div class="titlebar">
         <button type="button" id="filterBtn" aria-expanded="false" aria-controls="filters"><i class="fa-solid fa-sliders"></i> Filter</button></div>
       <div id="filters" class="card" hidden>
         <select id="fYear" aria-label="Year"></select><select id="fMonth" aria-label="Month"></select><select id="fMood" aria-label="Mood"></select>
@@ -317,10 +323,10 @@
     </section>
 
     <section data-page="goals" hidden>
-      <h1>Goals</h1>
-      <form id="goalForm" class="card">
-        <label>New goal<input id="goalText" maxlength="200" required placeholder="What would you like to do?"></label>
-        <button class="primary" id="addGoal" type="submit">Add goal</button>
+      <h1>Your Goals for 2027</h1>
+      <form id="goalForm">
+        <div class="card notebook"><textarea id="goalText" maxlength="200" required aria-label="New goal" placeholder="What would you like to accomplish in 2027…"></textarea></div>
+        <button class="primary" id="addGoal" type="submit">Add goal <i class="fa-solid fa-arrow-right"></i></button>
         <p id="goalMsg" class="msg" role="status"></p>
       </form>
       <div id="goalList"></div>
@@ -586,6 +592,12 @@
     }
   }
   let entries = [], photoUrls = {}, doomed = null;
+  function askDelete(what, run) {
+    doomed = run;
+    $("confirmTitle").textContent = `Delete this ${what}?`;
+    say("confirmMsg", "");
+    $("confirm").showModal();
+  }
   const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString("en-GB", { month: "long" }));
   function fill(id, all, options) {
     const old = $(id).value;
@@ -619,7 +631,13 @@
       const bin = el("button", "bin");
       bin.type = "button"; bin.setAttribute("aria-label", "Delete entry");
       bin.append(el("i", "fa-regular fa-trash-can"));
-      bin.addEventListener("click", () => { doomed = entry; say("confirmMsg", ""); $("confirm").showModal(); });
+      bin.addEventListener("click", () => askDelete("entry", async () => {
+        const gone = check(await db.from("entries").delete().eq("id", entry.id).select());
+        if (!gone.length) throw new Error("the database didn’t allow it");
+        if (entry.image_path) await db.storage.from("photos").remove([entry.image_path]);
+        entries = entries.filter((e) => e !== entry);
+        showEntries();
+      }));
       foot.append(bin);
     }
     card.append(foot);
@@ -650,14 +668,9 @@
   });
   $("keep").addEventListener("click", () => $("confirm").close());
   $("doDelete").addEventListener("click", async () => {
-    const entry = doomed;
     $("doDelete").disabled = true;
     try {
-      const gone = check(await db.from("entries").delete().eq("id", entry.id).select());
-      if (!gone.length) throw new Error("the database didn’t allow it");
-      if (entry.image_path) await db.storage.from("photos").remove([entry.image_path]);
-      entries = entries.filter((e) => e !== entry);
-      showEntries();
+      await doomed();
       $("confirm").close();
     } catch (err) {
       say("confirmMsg", "Not deleted: " + err.message, true);
@@ -733,8 +746,8 @@
     const row = el("div", "card goal" + (goal.done ? " done" : ""));
     const tick = el("input"), remove = el("button");
     tick.type = "checkbox"; tick.checked = goal.done; tick.setAttribute("aria-label", "Done: " + goal.title);
-    remove.type = "button"; remove.setAttribute("aria-label", "Delete goal: " + goal.title);
-    remove.append(el("i", "fa-solid fa-xmark"));
+    remove.type = "button"; remove.className = "bin"; remove.setAttribute("aria-label", "Delete goal: " + goal.title);
+    remove.append(el("i", "fa-regular fa-trash-can"));
     tick.addEventListener("change", async () => {
       tick.disabled = true;
       try {
@@ -747,17 +760,12 @@
       }
       tick.disabled = false;
     });
-    remove.addEventListener("click", async () => {
-      remove.disabled = true;
-      try {
-        check(await db.from("goals").delete().eq("id", goal.id));
-        row.remove();
-      } catch (err) {
-        remove.disabled = false;
-        say("goalMsg", "Not deleted: " + err.message, true);
-      }
-    });
-    row.append(tick, el("span", "", goal.title), remove);
+    remove.addEventListener("click", () => askDelete("goal", async () => {
+      const gone = check(await db.from("goals").delete().eq("id", goal.id).select());
+      if (!gone.length) throw new Error("the database didn’t allow it");
+      row.remove();
+    }));
+    row.append(tick, el("span", "words", goal.title), remove);
     return row;
   }
   async function loadGoals() {
