@@ -196,7 +196,6 @@
   .notebook.book textarea { height: 72px; }
   @media (min-width: 900px) {
     .notebook.book textarea { height: auto; min-height: 72px; }
-    #entryForm h2 { font-family: var(--sans); font-weight: 400; }
   }
 </style>
 </head>
@@ -230,12 +229,11 @@
       </header>
       <form id="entryForm">
         <div class="card notebook">
-          <h2>Your line for today</h2>
           <textarea id="line" maxlength="200" required aria-label="Your line for today" placeholder="Today I noticed…"></textarea>
         </div>
         <div class="blocks">
           <div class="card"><h2>Today’s mood</h2><div class="moods" id="moods"></div></div>
-          <div class="card notebook book"><h2>Your book</h2><textarea id="book" maxlength="200" aria-label="What book are you reading?" placeholder="What are you reading?"></textarea></div>
+          <div class="card notebook book"><textarea id="book" maxlength="200" aria-label="What book are you reading?" placeholder="What are you reading?"></textarea></div>
           <div class="card"><h2>Photo</h2>
             <label class="upload"><i class="fa-regular fa-image"></i>Upload an image
               <input class="file" id="photo" type="file" accept="image/*"></label>
