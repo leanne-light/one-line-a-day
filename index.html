@@ -192,6 +192,12 @@
     [data-page=profile] > .muted { margin: 0; }
     #signout { padding-top: 4px; padding-bottom: 4px; }
   }
+
+  .notebook.book textarea { height: 72px; }
+  @media (min-width: 900px) {
+    .notebook.book textarea { height: auto; min-height: 72px; }
+    #entryForm h2 { font-family: var(--sans); font-weight: 400; }
+  }
 </style>
 </head>
 <body>
@@ -229,7 +235,7 @@
         </div>
         <div class="blocks">
           <div class="card"><h2>Today’s mood</h2><div class="moods" id="moods"></div></div>
-          <div class="card"><h2>Your book</h2><input id="book" maxlength="200" aria-label="What book are you reading?" placeholder="What are you reading?"></div>
+          <div class="card notebook book"><h2>Your book</h2><textarea id="book" maxlength="200" aria-label="What book are you reading?" placeholder="What are you reading?"></textarea></div>
           <div class="card"><h2>Photo</h2>
             <label class="upload"><i class="fa-regular fa-image"></i>Upload an image
               <input class="file" id="photo" type="file" accept="image/*"></label>
@@ -409,14 +415,14 @@
   }
 
   /* ---------- Home ---------- */
-  let mood = null, photoPath = null, photoFile = null, formDate = null, dirty = false;
+  let mood = null, photoFile = null;
 
   MOODS.forEach(([value, label, icon]) => {
     const b = el("button");
     b.type = "button";
     b.dataset.mood = value;
     b.append(el("i", `fa-regular ${icon} m-${value}`), el("span", "", label));
-    b.addEventListener("click", () => { dirty = true; setMood(value); });
+    b.addEventListener("click", () => setMood(value));
     $("moods").append(b);
   });
   function setMood(value) {
@@ -428,45 +434,44 @@
     if (src) $("preview").src = src; else $("preview").removeAttribute("src");
   }
 
+  function showDate() {
+    $("today").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  }
+  function clearPhoto() {
+    photoFile = null;
+    $("photo").value = "";
+    setPreview(null);
+  }
+  // Ready for the next post. The book stays, as it rarely changes.
+  function clearPost() {
+    $("line").value = "";
+    setMood(null);
+    clearPhoto();
+  }
+
   async function loadToday() {
-    formDate = iso(new Date());
-    dirty = false;
-    $("save").disabled = true; // stays off until we know what is already saved
     greet();
-    $("today").textContent = asDate(formDate).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-    $("entryForm").reset();
-    setMood(null); setPreview(null); photoPath = photoFile = null;
+    showDate();
+    clearPost();
+    $("book").value = "";
     say("entryMsg", "");
     try {
-      const entry = check(await db.from("entries").select("*").eq("entry_date", formDate).maybeSingle());
-      if (entry) {
-        $("line").value = entry.line;
-        $("book").value = entry.book || "";
-        setMood(entry.mood);
-        photoPath = entry.image_path;
-        if (photoPath) setPreview((await signed([photoPath]))[photoPath]);
-      } else {
-        const last = check(await db.from("entries").select("book").not("book", "is", null).order("entry_date", { ascending: false }).limit(1));
-        if (last.length) $("book").value = last[0].book;
-      }
-      $("save").disabled = false;
+      const last = check(await db.from("entries").select("book").not("book", "is", null).order("created_at", { ascending: false }).limit(1));
+      if (last.length && !$("book").value) $("book").value = last[0].book;
     } catch (err) {
-      say("entryMsg", "Couldn't load today: " + err.message, true);
+      say("entryMsg", "Couldn't load your book: " + err.message, true);
     }
   }
 
-  $("entryForm").addEventListener("input", () => { dirty = true; });
+  $("book").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+  $("entryForm").addEventListener("input", () => say("entryMsg", ""));
   $("photo").addEventListener("change", () => {
     const file = $("photo").files[0];
     if (!file) return;
-    photoFile = file; dirty = true;
+    photoFile = file;
     setPreview(URL.createObjectURL(file));
   });
-  $("removePhoto").addEventListener("click", () => {
-    photoFile = photoPath = null; dirty = true;
-    $("photo").value = "";
-    setPreview(null);
-  });
+  $("removePhoto").addEventListener("click", clearPhoto);
 
   $("entryForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -475,16 +480,16 @@
     if (!mood) return say("entryMsg", "Pick a mood first.", true);
     $("save").disabled = true;
     say("entryMsg", "Saving…");
+    let path = null;
     try {
-      const old = check(await db.from("entries").select("image_path").eq("entry_date", formDate).maybeSingle());
-      if (photoFile) { photoPath = await upload(photoFile, formDate); photoFile = null; }
-      check(await db.from("entries").upsert(
-        { user_id: user.id, entry_date: formDate, line, mood, book: $("book").value.trim() || null, image_path: photoPath },
-        { onConflict: "user_id,entry_date" }));
-      if (old && old.image_path && old.image_path !== photoPath) await db.storage.from("photos").remove([old.image_path]);
-      dirty = false;
-      say("entryMsg", "Saved. You can edit it until midnight.");
+      const date = iso(new Date());
+      if (photoFile) path = await upload(photoFile, date);
+      check(await db.from("entries").insert(
+        { user_id: user.id, entry_date: date, line, mood, book: $("book").value.trim() || null, image_path: path }));
+      clearPost();
+      say("entryMsg", "Posted.");
     } catch (err) {
+      if (path) await db.storage.from("photos").remove([path]);
       say("entryMsg", "Not saved: " + err.message, true);
     } finally {
       $("save").disabled = false;
@@ -495,7 +500,7 @@
   async function allEntries() {
     const all = [];
     for (let from = 0; ; from += 500) {
-      const page = check(await db.from("entries").select("*").order("entry_date", { ascending: false }).range(from, from + 499));
+      const page = check(await db.from("entries").select("*").order("entry_date", { ascending: false }).order("created_at", { ascending: false }).range(from, from + 499));
       all.push(...page);
       if (page.length < 500) return all;
     }
@@ -545,7 +550,7 @@
     try {
       const end = new Date(month.getFullYear(), month.getMonth() + 1, 0);
       const rows = check(await db.from("entries").select("entry_date,line,mood,image_path")
-        .gte("entry_date", iso(month)).lte("entry_date", iso(end)).order("entry_date", { ascending: false }));
+        .gte("entry_date", iso(month)).lte("entry_date", iso(end)).order("entry_date", { ascending: false }).order("created_at", { ascending: false }));
       const urls = await signed(rows.map((r) => r.image_path));
       if (request !== calendarRequest) return; // a newer month was tapped
       box.replaceChildren(...rows.map((row) => {
@@ -643,10 +648,9 @@
       if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
     window.scrollTo(0, 0);
-    if (name === "home") greet();
+    if (name === "home") { greet(); showDate(); }
     if (name === "entries") loadEntries();
     if (name === "calendar") loadCalendar();
-    if (name === "home" && formDate && formDate !== iso(new Date()) && !dirty) loadToday();
   }
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
 
