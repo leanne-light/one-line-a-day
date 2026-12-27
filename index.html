@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3ea">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:wght@400;500;700&family=Lora:wght@500;600&family=Oswald:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:wght@400;500;700&family=Lora:wght@500;600&display=swap">
 <title>One Line a Day</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
   :root { --bg:#f7f3ea; --card:#fffdf8; --ink:#27332a; --muted:#77796f; --green:#3f6b4a; --sage:#e3eadb;
           --clay:#b0704f; --line:#e6e0d2; --serif:"Lora",Georgia,serif; --sans:"DM Sans",system-ui,sans-serif;
-          --hand:"Caveat",cursive; --date:"Oswald","Arial Narrow",sans-serif; }
+          --hand:"Caveat",cursive; }
   *, *::before, *::after { box-sizing: border-box; min-width: 0; }
   html, body { margin: 0; width: 100%; max-width: 100%; overflow-x: hidden; }
   body { font-family: var(--sans); background: var(--bg); color: var(--ink); overflow-wrap: anywhere; }
@@ -48,6 +48,7 @@
   .notebook textarea { border: 0; border-radius: 0; margin: 0; padding: 0 2px; resize: none; height: 144px;
     font-family: var(--hand); font-size: 1.5rem; line-height: 36px; outline: none;
     background: repeating-linear-gradient(transparent 0 35px, var(--line) 35px 36px) local; }
+  .notebook textarea, .notebook textarea::placeholder { color: var(--muted); opacity: 1; }
   .notebook:focus-within { box-shadow: 0 0 0 2px var(--sage); }
 
   .moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
@@ -76,13 +77,13 @@
 
   .month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .month button { width: 44px; height: 44px; background: none; }
-  .month h1 { margin: 0; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .06em; text-align: center; }
+  .month h1 { margin: 0; font-size: 1.3rem; text-align: center; }
   .day { display: flex; align-items: stretch; min-height: 160px; background: var(--card); border-radius: 6px; overflow: hidden;
          margin-bottom: 16px; box-shadow: 0 8px 22px rgba(75,65,40,.11); }
   .day .tab { flex: 0 0 30%; display: flex; flex-direction: column; justify-content: center; align-items: center;
-              font-family: var(--date); text-transform: uppercase; border-right: 1px solid var(--line); }
-  .day .tab b { font-size: 2.8rem; line-height: 1.1; font-weight: 600; }
-  .day .tab span { font-size: .8rem; letter-spacing: .1em; }
+              font-family: var(--sans); border-right: 1px solid var(--line); }
+  .day .tab b { font-family: var(--serif); font-size: 2.6rem; line-height: 1.1; font-weight: 600; }
+  .day .tab span { font-size: .85rem; }
   .day .tab i { margin-top: 14px; font-size: 1.25rem; color: var(--muted); }
   .day.sunday .tab b, .day.sunday .tab span { color: var(--clay); }
   .day .content { flex: 1; position: relative; display: flex; align-items: center; padding: 34px 18px; font-family: var(--serif); }
@@ -103,6 +104,15 @@
   nav button { padding: 11px 0; background: none; color: var(--muted); font-size: .75rem; border-radius: 0; }
   nav i.fa-solid, nav i.fa-regular { display: block; font-size: 1.3rem; margin-bottom: 4px; }
   nav button[aria-current=page] { color: var(--green); font-weight: 700; }
+
+  .prompt { font-size: min(1.1rem, 4.9vw); white-space: nowrap; margin-bottom: 12px; }
+  #goalForm, #goalList { max-width: 640px; }
+  .goal { display: flex; align-items: center; gap: 12px; }
+  .card.goal { padding: 14px 18px; margin-bottom: 12px; }
+  .goal input { flex: 0 0 22px; width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
+  .goal span { flex: 1; font-family: var(--serif); }
+  .goal.done span { text-decoration: line-through; color: var(--muted); }
+  .goal button { width: 40px; height: 40px; background: none; color: var(--muted); }
 
   /* Spacing */
   .wrap { padding: 24px 20px; }
@@ -144,6 +154,7 @@
     .blocks .upload { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 110px; }
     #preview { max-height: 160px; }
     h1 { font-size: 2.2rem; }
+    .prompt { font-size: 1.4rem; }
     .hello h1 { font-size: 2rem; }
 
     #entryList { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; align-items: start; }
@@ -228,8 +239,9 @@
         <div><h1 id="greeting"></h1><p id="today"></p></div>
       </header>
       <form id="entryForm">
+        <h2 class="prompt">What are your thoughts for today?</h2>
         <div class="card notebook">
-          <textarea id="line" maxlength="200" required aria-label="Your line for today" placeholder="Today I noticed…"></textarea>
+          <textarea id="line" maxlength="200" required aria-label="Your line for today" placeholder="Today went a little like this…"></textarea>
         </div>
         <div class="blocks">
           <div class="card"><h2>Today’s mood</h2><div class="moods" id="moods"></div></div>
@@ -260,6 +272,16 @@
       <div id="dayList"></div>
     </section>
 
+    <section data-page="goals" hidden>
+      <h1>Goals</h1>
+      <form id="goalForm" class="card">
+        <label>New goal<input id="goalText" maxlength="200" required placeholder="What would you like to do?"></label>
+        <button class="primary" id="addGoal" type="submit">Add goal</button>
+        <p id="goalMsg" class="msg" role="status"></p>
+      </form>
+      <div id="goalList"></div>
+    </section>
+
     <section data-page="profile" hidden>
       <h1>Profile</h1>
       <form id="profileForm" class="card">
@@ -281,7 +303,7 @@
     <button type="button" data-go="home" aria-label="Home" title="Home"><i class="fa-solid fa-house"></i>Home</button>
     <button type="button" data-go="entries" aria-label="Entries" title="Entries"><i class="fa-solid fa-book-open"></i>Entries</button>
     <button type="button" data-go="calendar" aria-label="Calendar" title="Calendar"><i class="fa-regular fa-calendar-days"></i>Calendar</button>
-    <button type="button" data-go="profile" aria-label="Profile" title="Profile"><i class="fa-regular fa-user"></i>Profile</button>
+    <button type="button" data-go="goals" aria-label="Goals" title="Goals"><i class="fa-solid fa-bullseye"></i>Goals</button>
   </div></nav>
 </div>
 
@@ -440,25 +462,19 @@
     $("photo").value = "";
     setPreview(null);
   }
-  // Ready for the next post. The book stays, as it rarely changes.
+  // Ready for the next post
   function clearPost() {
     $("line").value = "";
+    $("book").value = "";
     setMood(null);
     clearPhoto();
   }
 
-  async function loadToday() {
+  function loadToday() {
     greet();
     showDate();
     clearPost();
-    $("book").value = "";
     say("entryMsg", "");
-    try {
-      const last = check(await db.from("entries").select("book").not("book", "is", null).order("created_at", { ascending: false }).limit(1));
-      if (last.length && !$("book").value) $("book").value = last[0].book;
-    } catch (err) {
-      say("entryMsg", "Couldn't load your book: " + err.message, true);
-    }
   }
 
   $("book").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
@@ -543,7 +559,7 @@
 
   async function loadCalendar() {
     const box = $("dayList"), request = ++calendarRequest;
-    $("monthName").textContent = month.toLocaleDateString("en-GB", { month: "long" }) + " / " + month.getFullYear();
+    $("monthName").textContent = month.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
     box.replaceChildren(el("p", "muted", "Loading…"));
     try {
       const end = new Date(month.getFullYear(), month.getMonth() + 1, 0);
@@ -574,6 +590,62 @@
   }
   $("prev").addEventListener("click", () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); loadCalendar(); });
   $("next").addEventListener("click", () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); loadCalendar(); });
+
+  /* ---------- Goals ---------- */
+  function goalRow(goal) {
+    const row = el("div", "card goal" + (goal.done ? " done" : ""));
+    const tick = el("input"), remove = el("button");
+    tick.type = "checkbox"; tick.checked = goal.done; tick.setAttribute("aria-label", "Done: " + goal.title);
+    remove.type = "button"; remove.setAttribute("aria-label", "Delete goal: " + goal.title);
+    remove.append(el("i", "fa-solid fa-xmark"));
+    tick.addEventListener("change", async () => {
+      tick.disabled = true;
+      try {
+        check(await db.from("goals").update({ done: tick.checked }).eq("id", goal.id));
+        row.classList.toggle("done", tick.checked);
+        say("goalMsg", "");
+      } catch (err) {
+        tick.checked = !tick.checked;
+        say("goalMsg", "Not saved: " + err.message, true);
+      }
+      tick.disabled = false;
+    });
+    remove.addEventListener("click", async () => {
+      remove.disabled = true;
+      try {
+        check(await db.from("goals").delete().eq("id", goal.id));
+        row.remove();
+      } catch (err) {
+        remove.disabled = false;
+        say("goalMsg", "Not deleted: " + err.message, true);
+      }
+    });
+    row.append(tick, el("span", "", goal.title), remove);
+    return row;
+  }
+  async function loadGoals() {
+    try {
+      const goals = check(await db.from("goals").select("*").order("created_at", { ascending: false }));
+      $("goalList").replaceChildren(...goals.map(goalRow));
+      say("goalMsg", "");
+    } catch (err) {
+      say("goalMsg", "Couldn't load goals: " + err.message, true);
+    }
+  }
+  $("goalForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = $("goalText").value.trim();
+    if (!title) return;
+    $("addGoal").disabled = true;
+    try {
+      check(await db.from("goals").insert({ user_id: user.id, title }));
+      $("goalText").value = "";
+      await loadGoals();
+    } catch (err) {
+      say("goalMsg", "Not saved: " + err.message, true);
+    }
+    $("addGoal").disabled = false;
+  });
 
   /* ---------- Profile ---------- */
   let avatarPath = null, profileName = "";
@@ -649,6 +721,7 @@
     if (name === "home") { greet(); showDate(); }
     if (name === "entries") loadEntries();
     if (name === "calendar") loadCalendar();
+    if (name === "goals") loadGoals();
   }
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
 
