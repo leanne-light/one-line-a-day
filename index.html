@@ -242,7 +242,8 @@
   .cal button.has::after, .cal button.sel::after { background: var(--green); bottom: calc(50% - 15px); }
 
   #filterBtn { margin-left: auto; }
-  .notebook #goalText { flex: none; height: 144px; }
+  .notebook #goalText { flex: none; height: 72px; }
+  #goalForm .notebook { min-height: 0; }
   #goalForm { margin-bottom: 20px; }
   .goal span.words { font-family: var(--hand); font-size: 1.45rem; line-height: 1.25; }
   .goal .bin { align-self: flex-end; margin: 0 -8px -8px 0; flex: 0 0 36px; height: 36px; }
@@ -271,6 +272,11 @@
   /* Saved entries sit on the same ruled lines as the writing box */
   .entry p.words { line-height: 36px; padding: 0 2px; white-space: pre-wrap;
     background: repeating-linear-gradient(transparent 0 35px, var(--line) 35px 36px); }
+
+  /* Same handwriting colour everywhere */
+  .entry p.words, .goal span.words { color: var(--muted); }
+
+  #entryForm .card.turning { position: fixed; margin: 0; z-index: 5; transform-origin: left center; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -552,6 +558,25 @@
     clearPhoto();
   }
 
+  // A copy of the written page turns over, leaving the blank one underneath
+  function turnPage() {
+    const card = $("line").closest(".notebook");
+    if (card.closest("[hidden]") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    card.scrollIntoView({ block: "nearest" });
+    const box = card.getBoundingClientRect(), page = card.cloneNode(true);
+    page.querySelector("textarea").removeAttribute("id");
+    page.inert = true;
+    page.classList.add("turning");
+    Object.assign(page.style, { left: box.left + "px", top: box.top + "px", width: box.width + "px", height: box.height + "px" });
+    $("entryForm").append(page);
+    page.animate(
+      [{ transform: "perspective(1600px) rotateY(0deg)", filter: "brightness(1)", opacity: 1 },
+       { opacity: 1, offset: .7 },
+       { transform: "perspective(1600px) rotateY(-105deg)", filter: "brightness(.9)", opacity: 0 }],
+      { duration: 900, easing: "ease-in-out", fill: "forwards" }
+    ).onfinish = () => page.remove();
+  }
+
   async function loadToday() {
     greet();
     showDate();
@@ -598,6 +623,7 @@
       if (photoFile) path = await upload(photoFile, date);
       check(await db.from("entries").insert(
         { user_id: user.id, entry_date: date, line, mood, book: $("book").value.trim() || null, image_path: path }));
+      turnPage();
       clearPost();
       say("entryMsg", "Posted.");
     } catch (err) {
