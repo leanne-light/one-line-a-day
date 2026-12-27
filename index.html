@@ -233,6 +233,12 @@
     .auth-art { background: var(--green); }
     .auth-art h2 { color: var(--ink); }
   }
+
+  .upload { background: var(--bg); }
+  .cal button.sel, .cal button.has.sel { background: var(--bg); color: var(--ink); }
+  /* Every date sits at the same height, with room underneath for the dot */
+  .cal button { padding: 0 0 10px; }
+  .cal button.has::after, .cal button.sel::after { background: var(--green); bottom: calc(50% - 15px); }
 </style>
 </head>
 <body>
