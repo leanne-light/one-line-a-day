@@ -105,7 +105,7 @@
   nav i.fa-solid, nav i.fa-regular { display: block; font-size: 1.3rem; margin-bottom: 4px; }
   nav button[aria-current=page] { color: var(--green); font-weight: 700; }
 
-  .prompt { font-size: min(1.1rem, 4.9vw); white-space: nowrap; margin-bottom: 12px; }
+  .prompt { font-size: 1.6rem; line-height: 1.25; max-width: 11em; text-wrap: balance; margin-bottom: 14px; }
   #goalForm, #goalList { max-width: 640px; }
   .goal { display: flex; align-items: center; gap: 12px; }
   .card.goal { padding: 14px 18px; margin-bottom: 12px; }
@@ -154,7 +154,7 @@
     .blocks .upload { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 110px; }
     #preview { max-height: 160px; }
     h1 { font-size: 2.2rem; }
-    .prompt { font-size: 1.4rem; }
+    .prompt { font-size: 2.3rem; }
     .hello h1 { font-size: 2rem; }
 
     #entryList { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; align-items: start; }
@@ -204,9 +204,9 @@
     #signout { padding-top: 4px; padding-bottom: 4px; }
   }
 
-  .notebook.book textarea { height: 72px; }
+  .notebook.book textarea { height: 36px; overflow: hidden; }
   @media (min-width: 900px) {
-    .notebook.book textarea { height: auto; min-height: 72px; }
+    .notebook.book textarea { flex: none; height: 36px; }
   }
 </style>
 </head>
@@ -245,7 +245,7 @@
         </div>
         <div class="blocks">
           <div class="card"><h2>Today’s mood</h2><div class="moods" id="moods"></div></div>
-          <div class="card notebook book"><textarea id="book" maxlength="200" aria-label="What book are you reading?" placeholder="What are you reading?"></textarea></div>
+          <div class="card notebook book"><h2>What’s on your bookshelf?</h2><textarea id="book" rows="1" wrap="off" maxlength="200" aria-label="What book are you reading?" placeholder="What are you reading?"></textarea></div>
           <div class="card"><h2>Photo</h2>
             <label class="upload"><i class="fa-regular fa-image"></i>Upload an image
               <input class="file" id="photo" type="file" accept="image/*"></label>
