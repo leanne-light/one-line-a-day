@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:wght@400;500;700&family=Lora:wght@500;600&display=swap">
 <title>One Line a Day</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
   :root { --bg:#f7f3ea; --card:#fffdf8; --ink:#27332a; --muted:#77796f; --green:#3f6b4a; --sage:#e3eadb;
@@ -89,15 +91,15 @@
   .bin:hover, .bin:focus-visible { opacity: 1; }
   .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 640px; }
   .cal span { text-align: center; color: var(--muted); font-size: .75rem; padding-bottom: 8px; }
-  .cal button { aspect-ratio: 1; padding: 0; background: none; font-family: var(--serif); position: relative; border-radius: 12px; }
+  .cal button { aspect-ratio: 1; padding: 0; background: none; font-family: var(--sans); position: relative; border-radius: 12px; }
   .cal button:disabled { opacity: 1; cursor: default; }
   .cal button.has { background: var(--sage); }
   .cal button.has::after { content: ""; position: absolute; bottom: 6px; left: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
   .cal button.today { box-shadow: inset 0 0 0 2px var(--green); }
-  #dayView { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); }
-  #dayView .wrap { max-width: 640px; }
-  #dayView h1 { margin: 0; font-size: 1.15rem; text-align: center; flex: 1; }
-  .back { width: auto; padding-left: 0; }
+  #dayView { max-width: 640px; scroll-margin-top: 12px; }
+  #dayView h2 { flex: 1; margin: 0; text-align: center; }
+  .cal button.sel { background: var(--green); color: #fff; }
+  .cal button.sel::after { background: #fff; }
   #confirm { border: 0; width: min(340px, calc(100% - 40px)); color: var(--ink); }
   #confirm::backdrop { background: rgba(39,51,42,.45); }
   .choices { display: flex; gap: 10px; margin-top: 16px; }
@@ -123,6 +125,8 @@
   .goal span { flex: 1; font-family: var(--serif); }
   .goal.done span { text-decoration: line-through; color: var(--muted); }
   .goal button { width: 40px; height: 40px; background: none; color: var(--muted); }
+
+  nav button[aria-current=page] i { color: #efd17d; }
 
   /* Spacing */
   .wrap { padding: 24px 20px; }
@@ -155,7 +159,7 @@
     nav div { display: flex; flex-direction: column; gap: 10px; }
     nav button { display: flex; align-items: center; justify-content: center; height: 60px; padding: 0; font-size: 0; border-radius: 16px; }
     nav button:hover { background: var(--bg); }
-    nav button[aria-current=page] { background: var(--sage); }
+    nav button[aria-current=page] { background: var(--green); }
     nav i.fa-solid, nav i.fa-regular { margin: 0; font-size: 1.4rem; }
     .blocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
     .blocks .card { margin: 0; }
@@ -283,6 +287,14 @@
       </div>
       <div id="grid" class="card cal"></div>
       <p id="calMsg" class="msg" role="status"></p>
+      <div id="dayView" hidden>
+        <div class="month">
+          <button type="button" id="dayPrev" aria-label="Previous day"><i class="fa-solid fa-chevron-left"></i></button>
+          <h2 id="dayTitle"></h2>
+          <button type="button" id="dayNext" aria-label="Next day"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div id="dayEntries"></div>
+      </div>
     </section>
 
     <section data-page="goals" hidden>
@@ -311,18 +323,6 @@
       <button class="link" type="button" id="signout">Sign out</button>
     </section>
   </div>
-
-  <dialog id="dayView" aria-labelledby="dayTitle">
-    <div class="wrap">
-      <button type="button" class="link back" id="dayBack"><i class="fa-solid fa-chevron-left"></i> Calendar</button>
-      <div class="month">
-        <button type="button" id="dayPrev" aria-label="Previous day"><i class="fa-solid fa-chevron-left"></i></button>
-        <h1 id="dayTitle"></h1>
-        <button type="button" id="dayNext" aria-label="Next day"><i class="fa-solid fa-chevron-right"></i></button>
-      </div>
-      <div id="dayEntries"></div>
-    </div>
-  </dialog>
 
   <dialog id="confirm" class="card" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle">Delete this entry?</h2>
@@ -573,8 +573,8 @@
     $(id).replaceChildren(new Option(all, ""), ...options.map(([value, label]) => new Option(label, value)));
     $(id).value = options.some(([value]) => value === old) ? old : "";
   }
-  fill("fMonth", "Any month", MONTHS.map((name, i) => [String(i + 1).padStart(2, "0"), name]));
-  fill("fMood", "Any mood", MOODS.map((m) => [m[0], m[1]]));
+  fill("fMonth", "Month", MONTHS.map((name, i) => [String(i + 1).padStart(2, "0"), name]));
+  fill("fMood", "Mood", MOODS.map((m) => [m[0], m[1]]));
 
   function entryCard(entry, urls, canDelete) {
     const card = el("article", "card entry"), head = el("header"), foot = el("div", "foot");
@@ -618,7 +618,7 @@
     try {
       entries = await allEntries();
       photoUrls = await signed(entries.map((e) => e.image_path));
-      fill("fYear", "Any year", [...new Set(entries.map((e) => e.entry_date.slice(0, 4)))].map((y) => [y, y]));
+      fill("fYear", "Year", [...new Set(entries.map((e) => e.entry_date.slice(0, 4)))].map((y) => [y, y]));
       showEntries();
     } catch (err) {
       box.replaceChildren(el("p", "msg error", "Couldn't load entries: " + err.message));
@@ -661,13 +661,17 @@
         const date = new Date(first.getFullYear(), first.getMonth(), n, 12), key = iso(date);
         const b = el("button", (has.has(key) ? "has" : "") + (key === iso(new Date()) ? " today" : ""), String(n));
         b.type = "button";
+        b.dataset.date = key;
+        if (day && key === iso(day)) b.classList.add("sel");
         b.disabled = !has.has(key);
         b.setAttribute("aria-label", n + " " + MONTHS[first.getMonth()] + (has.has(key) ? ", has an entry" : ""));
-        b.addEventListener("click", () => { $("dayView").showModal(); showDay(date); });
+        b.addEventListener("click", async () => { await showDay(date); $("dayView").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
         cells.push(b);
       }
       $("grid").replaceChildren(...cells);
     };
+    if (day && iso(day).slice(0, 7) !== iso(first).slice(0, 7)) { day = null; dayRequest++; }
+    $("dayView").hidden = !day;
     draw(new Set());
     say("calMsg", "");
     try {
@@ -680,6 +684,12 @@
   async function showDay(date) {
     const request = ++dayRequest, box = $("dayEntries");
     day = date;
+    $("dayView").hidden = false;
+    if (date.getMonth() !== month.getMonth() || date.getFullYear() !== month.getFullYear()) {
+      month = new Date(date.getFullYear(), date.getMonth(), 1);
+      loadCalendar();
+    }
+    document.querySelectorAll("[data-date]").forEach((b) => b.classList.toggle("sel", b.dataset.date === iso(date)));
     $("dayTitle").textContent = date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     $("dayNext").disabled = iso(date) >= iso(new Date());
     box.replaceChildren(el("p", "muted", "Loading…"));
@@ -696,9 +706,6 @@
   const step = (n) => showDay(new Date(day.getFullYear(), day.getMonth(), day.getDate() + n, 12));
   $("dayPrev").addEventListener("click", () => step(-1));
   $("dayNext").addEventListener("click", () => step(1));
-  $("dayBack").addEventListener("click", () => $("dayView").close());
-  // Return to the month of the day last viewed
-  $("dayView").addEventListener("close", () => { month = new Date(day.getFullYear(), day.getMonth(), 1); loadCalendar(); });
   $("prev").addEventListener("click", () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); loadCalendar(); });
   $("next").addEventListener("click", () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); loadCalendar(); });
 
